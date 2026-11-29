@@ -552,6 +552,39 @@
                         <h2 class="text-base font-bold text-red-800 dark:text-red-200 mb-2 flex items-center gap-2"><i data-lucide="alert-triangle" size="18"></i> Evidência inválida</h2>
                         <p class="text-sm leading-relaxed text-red-900 dark:text-red-100">Em ambos os módulos, vídeo incompleto, ilegível, inconsistente, editado indevidamente, fora da sequência exigida ou incompatível com o resultado informado será considerado evidência inválida e poderá caracterizar descumprimento atribuível à Contratada.</p>
                     </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-2">Simulação: passo a passo do vídeo</h2>
+                        <p class="text-sm leading-relaxed mb-6">App e dados fictícios (“Banco Open Finance”), seguindo a ordem exigida acima. Navegue pelos botões das próprias telas e alterne entre o teste aprovado e o cenário de erro.</p>
+
+                        <div role="tablist" aria-label="Cenário do vídeo" class="inline-flex p-1 rounded-xl bg-gray-200 dark:bg-slate-800 mb-8">
+                            <button role="tab" id="vid-tab-ok" aria-selected="true" aria-controls="vid-panel" onclick="vid.setScenario('ok')" class="px-5 py-2 rounded-lg text-sm font-bold">✅ Teste aprovado</button>
+                            <button role="tab" id="vid-tab-fail" aria-selected="false" aria-controls="vid-panel" onclick="vid.setScenario('fail')" class="px-5 py-2 rounded-lg text-sm font-bold">❌ Cenário de erro</button>
+                        </div>
+
+                        <div id="vid-panel" role="tabpanel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                            <div class="lg:col-span-7 flex flex-col items-center">
+                                <p class="text-xs font-bold text-ink-muted mb-3 flex items-center gap-1.5"><i data-lucide="smartphone" size="16"></i> Celular (tela sendo gravada)</p>
+                                <div class="w-[330px] max-w-full rounded-[2.5rem] border-[10px] border-slate-700 dark:border-slate-600 bg-white shadow-sm overflow-hidden">
+                                    <div id="vid-screen" class="relative h-[620px] bg-slate-50 text-slate-900 overflow-y-auto"></div>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 space-y-5">
+                                <div class="bg-surface p-6 rounded-xl border border-line shadow-sm">
+                                    <div class="flex items-center justify-between gap-3 mb-3">
+                                        <p id="vid-step" class="text-sm font-bold text-primary-600 dark:text-primary-400"></p>
+                                        <button onclick="vid.restart()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-line text-sm font-bold hover:border-primary-500"><i data-lucide="rotate-ccw" size="16"></i> Recomeçar</button>
+                                    </div>
+                                    <div id="vid-dots" class="flex gap-2 mb-5" aria-hidden="true"></div>
+                                    <p id="vid-item" class="inline-block mb-3 px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 text-xs font-bold"></p>
+                                    <h3 class="text-lg font-bold text-ink mb-2 flex items-center gap-2"><i data-lucide="video" size="18"></i> O que o vídeo deve mostrar</h3>
+                                    <p id="vid-legend" class="text-ink-soft leading-relaxed" aria-live="polite"></p>
+                                </div>
+                                <div id="vid-result" class="hidden" role="status"></div>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             </article>
 
