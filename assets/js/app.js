@@ -408,6 +408,296 @@
             }
         };
 
+        // Mockup da gravação de vídeo (app e dados fictícios)
+        const vid = {
+            scenario: 'ok',
+            step: 1,
+            total: 10,
+            // Passo da simulação -> item da lista "O que o vídeo deve conter"
+            items: { 1: 1, 2: 2, 3: 2, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6, 9: 7, 10: 7 },
+
+            legends: {
+                1: 'Abra a loja de aplicativos na página do app testado e mostre que ele está instalado e atualizado (sem a opção “Atualizar”). Depois toque no botão de apps abertos.',
+                2: 'Na tela de apps abertos, feche o app do banco por completo. Apenas minimizar não é suficiente.',
+                3: 'Mostre que o app do banco não aparece mais entre os apps abertos.',
+                4: 'Mostre a FVP com o usuário logado e o teste em execução, aguardando a leitura do QR Code.',
+                5: 'Abra a câmera do celular e leia o QR Code exibido pela FVP no computador.',
+                6: 'Deixe visível o redirecionamento via Open Finance até o app do banco abrir.',
+                7: 'Atenção: após o redirecionamento, o app do banco abre na tela de login. Faça o login normalmente com a tela visível na gravação. A jornada só continua depois do login.',
+                '8ok': 'Registre o comportamento observado: a tela de consentimento aparece corretamente. Toque em “Autorizar”.',
+                '8fail': 'Registre o erro: mantenha a mensagem visível e legível por alguns segundos antes de fechar.',
+                '9ok': 'Mostre o retorno automático à FVP. Toque em “Acompanhar o teste” para abrir o log.',
+                '9fail': 'O app não retornou à FVP depois do erro. Grave essa tela e abra a FVP manualmente para acompanhar o teste.',
+                '10ok': 'Mostre o log do teste na FVP com o resultado.',
+                '10fail': 'Mostre no log da FVP o encerramento manual do teste e o resultado.'
+            },
+
+            setScenario(s) { this.scenario = s; this.step = 1; this.render(false); },
+            go(n) { this.step = n; this.render(true); },
+            restart() { this.step = 1; this.render(true); },
+
+            btn: 'w-full py-3 rounded-xl font-bold text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700',
+
+            // QR Code fictício (padrão fixo, gerado uma única vez)
+            qr() {
+                if (this._qr) return this._qr;
+                const n = 21, cells = [];
+                let seed = 7;
+                for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                    const inFinder = (x < 7 || x >= n - 7) && (y < 7 || y >= n - 7) && !(x >= n - 7 && y >= n - 7);
+                    let on;
+                    if (inFinder) {
+                        const fx = x < 7 ? x : x - (n - 7), fy = y < 7 ? y : y - (n - 7);
+                        on = Math.max(Math.abs(fx - 3), Math.abs(fy - 3)) !== 2;
+                    } else {
+                        seed = (seed * 9301 + 49297) % 233280;
+                        on = seed / 233280 > 0.5;
+                    }
+                    if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+                }
+                this._qr = `<svg viewBox="-1 -1 23 23" class="w-full h-full bg-white" role="img" aria-label="QR Code fictício"><g fill="#111">${cells.join('')}</g></svg>`;
+                return this._qr;
+            },
+
+            phone(body, opt = {}) {
+                const recents = opt.recents ? `
+                    <div class="flex justify-around items-center py-3 border-t border-slate-200 text-slate-500">
+                        <i data-lucide="chevron-left" size="20" aria-hidden="true"></i>
+                        <i data-lucide="circle" size="18" aria-hidden="true"></i>
+                        <button onclick="vid.go(2)" aria-label="Mostrar apps abertos" class="badge-pointer p-2 rounded-lg bg-indigo-700 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"><i data-lucide="square" size="18"></i></button>
+                    </div>` : '';
+                return `
+                <div class="min-h-full flex flex-col ${opt.dark ? 'bg-slate-900 text-white' : ''}">
+                    <div class="flex justify-between items-center px-5 pt-3 pb-2 text-xs font-bold">
+                        <span>9:41</span>
+                        <span class="flex items-center gap-1 ${opt.dark ? 'text-red-400' : 'text-red-600'}"><span class="w-2 h-2 rounded-full bg-current animate-pulse motion-reduce:animate-none"></span>REC</span>
+                    </div>
+                    <div class="flex-1 flex flex-col">${body}</div>
+                    ${recents}
+                </div>`;
+            },
+
+            // FVP aberta no navegador do próprio celular
+            fvp(body) {
+                return this.phone(`
+                    <div class="mx-4 mb-2 px-3 py-1.5 rounded-full bg-slate-200 text-slate-600 text-xs flex items-center gap-1.5"><i data-lucide="lock" size="14"></i> fvp.exemplo</div>
+                    <div class="px-4 py-2 bg-slate-800 text-white text-xs">
+                        <p class="font-bold">FVP · Ambiente de Validação</p>
+                        <p class="flex items-center gap-1.5 mt-0.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Logado: qa.teste@exemplo.com</p>
+                    </div>
+                    <div class="flex-1 p-4 text-sm">${body}</div>`);
+            },
+
+            plan(status) {
+                return `
+                <dl class="space-y-2 text-xs">
+                    <div><dt class="text-slate-600">Plano de teste</dt><dd class="font-bold">Payments API (exemplo)</dd></div>
+                    <div><dt class="text-slate-600">Módulo</dt><dd class="font-mono font-bold break-all">payments_api_pix_test-module (exemplo)</dd></div>
+                    <div><dt class="text-slate-600">Status</dt><dd class="mt-0.5">${status}</dd></div>
+                </dl>`;
+            },
+
+            apps(withBank) {
+                return [
+                    ['landmark', 'Banco Open Finance', 'bg-indigo-700', true],
+                    ['message-circle', 'Mensagens', 'bg-emerald-600'],
+                    ['calendar', 'Calendário', 'bg-amber-600']
+                ].filter(a => withBank || !a[3]).map(a => `
+                    <li class="rounded-2xl bg-slate-700 border ${a[3] ? 'border-indigo-400' : 'border-slate-600'} p-3 flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl ${a[2]} flex items-center justify-center flex-shrink-0"><i data-lucide="${a[0]}" size="20"></i></span>
+                        <span class="flex-1 text-sm font-bold">${a[1]}</span>
+                        ${a[3]
+                            ? `<button onclick="vid.go(3)" aria-label="Fechar Banco Open Finance" class="badge-pointer w-9 h-9 rounded-full bg-white text-slate-900 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><i data-lucide="x" size="18"></i></button>`
+                            : `<i data-lucide="x" size="18" class="text-slate-400" aria-hidden="true"></i>`}
+                    </li>`).join('');
+            },
+
+            consent() {
+                return `
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-5 text-indigo-700 font-bold"><i data-lucide="landmark" size="20"></i> Banco Open Finance</div>
+                    <h3 tabindex="-1" class="text-lg font-bold mb-4 outline-none">Confirmar pagamento</h3>
+                    <dl class="space-y-3 text-sm bg-white rounded-xl border border-slate-200 p-4">
+                        <div><dt class="text-slate-600">Instituição solicitante</dt><dd class="font-bold">FVP (Ambiente de Validação)</dd></div>
+                        <div><dt class="text-slate-600">Forma de pagamento</dt><dd class="font-bold">Pix</dd></div>
+                        <div><dt class="text-slate-600">Valor</dt><dd class="font-bold">R$ 1,00</dd></div>
+                        <div><dt class="text-slate-600">Conta de origem</dt><dd class="font-bold">Ag. 0001 · CC ****-1</dd></div>
+                    </dl>
+                </div>`;
+            },
+
+            screen() {
+                const btn = this.btn;
+                const s = this.step, ok = this.scenario === 'ok';
+                if (s === 1) return this.phone(`
+                    <div class="p-5">
+                        <p class="text-xs font-bold text-slate-600 mb-4 flex items-center gap-1.5"><i data-lucide="store" size="16"></i> Loja de aplicativos</p>
+                        <div class="flex gap-4 items-center">
+                            <div class="w-16 h-16 rounded-2xl bg-indigo-700 text-white flex items-center justify-center flex-shrink-0"><i data-lucide="landmark" size="28"></i></div>
+                            <div><h3 data-focus tabindex="-1" class="text-lg font-bold outline-none">Banco Open Finance</h3><p class="text-xs text-slate-600">App fictício para demonstração</p></div>
+                        </div>
+                        <p class="mt-5 px-3 py-2 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center gap-2"><i data-lucide="circle-check" size="16"></i> Instalado e atualizado</p>
+                        <dl class="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
+                            ${[['Versão', '5.12.0'], ['Atualizado', '20/11/2026'], ['Avaliação', '4,7 ★']].map(i => `<div class="p-2 rounded-lg bg-white border border-slate-200"><dt class="text-slate-600">${i[0]}</dt><dd class="font-bold">${i[1]}</dd></div>`).join('')}
+                        </dl>
+                        <p class="text-sm font-bold mt-5 mb-1">Novidades</p>
+                        <p class="text-xs text-slate-600">Melhorias de desempenho e correções.</p>
+                        <p class="mt-8 text-xs text-center text-slate-600">Toque no botão destacado abaixo para ver os apps abertos.</p>
+                    </div>`, { recents: true });
+
+                if (s === 2 || s === 3) return this.phone(`
+                    <div class="p-5">
+                        <h3 data-focus tabindex="-1" class="text-lg font-bold mb-1 outline-none">Apps abertos</h3>
+                        ${s === 2
+                            ? '<p class="text-xs text-slate-300 mb-4">Feche o app do banco por completo.</p>'
+                            : '<p class="mb-4 mt-2 px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-200 text-xs font-bold flex items-center gap-2"><i data-lucide="circle-check" size="16"></i> O Banco Open Finance não está mais aberto.</p>'}
+                        <ul class="space-y-3">${this.apps(s === 2)}</ul>
+                        ${s === 3 ? `<button onclick="vid.go(4)" class="${btn} mt-6 bg-white text-slate-900 hover:bg-slate-100">Abrir a FVP</button>` : ''}
+                    </div>`, { dark: true });
+
+                if (s === 4) return this.fvp(`
+                    <h3 data-focus tabindex="-1" class="font-bold mb-3 outline-none">Execução do teste</h3>
+                    ${this.plan('<span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Aguardando leitura do QR Code</span>')}
+                    <p class="mt-4 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 flex items-center gap-2"><i data-lucide="qr-code" size="18" class="text-slate-800"></i> O QR Code do teste está sendo exibido no computador.</p>
+                    <button onclick="vid.go(5)" class="${btn} mt-5 bg-indigo-700 text-white hover:bg-indigo-800 flex items-center justify-center gap-2"><i data-lucide="camera" size="16"></i> Abrir a câmera</button>`);
+
+                if (s === 5) return this.phone(`
+                    <div class="flex-1 flex flex-col items-center justify-center p-6 bg-black">
+                        <h3 data-focus tabindex="-1" class="text-sm font-bold mb-5 flex items-center gap-1.5 outline-none"><i data-lucide="camera" size="16"></i> Câmera: lendo QR Code</h3>
+                        <div class="relative p-4">
+                            <div class="w-52 h-36 rounded-lg bg-slate-200 border-4 border-slate-600 flex items-center justify-center" aria-hidden="true">
+                                <div class="w-24 h-24">${this.qr()}</div>
+                            </div>
+                            <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-yellow-400 rounded-tl-lg"></span>
+                            <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-yellow-400 rounded-tr-lg"></span>
+                            <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-yellow-400 rounded-bl-lg"></span>
+                            <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-yellow-400 rounded-br-lg"></span>
+                            <span class="absolute left-6 right-6 top-1/2 h-0.5 bg-yellow-400 animate-pulse motion-reduce:animate-none"></span>
+                        </div>
+                        <button onclick="vid.go(6)" class="mt-8 w-full px-4 py-3 rounded-xl bg-white text-slate-900 text-sm font-bold flex items-center gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <i data-lucide="link" size="18"></i>
+                            <span>Link Open Finance detectado<span class="block font-normal text-xs text-slate-600">Abrir no Banco Open Finance</span></span>
+                        </button>
+                    </div>`, { dark: true });
+
+                if (s === 6) return this.phone(`
+                    <div class="flex-1 flex flex-col items-center justify-center text-center p-8">
+                        <div class="w-12 h-12 rounded-full border-4 border-indigo-700 border-t-transparent animate-spin motion-reduce:animate-none mb-6" role="progressbar" aria-label="Carregando"></div>
+                        <h3 data-focus tabindex="-1" class="text-lg font-bold outline-none">Você está sendo redirecionado via Open Finance</h3>
+                        <p class="text-sm text-slate-600 mt-2">para o aplicativo Banco Open Finance.</p>
+                        <button onclick="vid.go(7)" class="${btn} mt-10 bg-indigo-700 text-white hover:bg-indigo-800">Continuar</button>
+                    </div>`);
+
+                if (s === 7) return this.phone(`
+                    <div class="p-6 pt-8">
+                        <div class="flex items-center gap-2 mb-8 text-indigo-700 font-bold text-lg"><i data-lucide="landmark" size="24"></i> Banco Open Finance</div>
+                        <h3 data-focus tabindex="-1" class="text-xl font-bold mb-6 outline-none">Entrar</h3>
+                        <label for="vid-cpf" class="block text-sm font-medium mb-1">CPF ou CNPJ</label>
+                        <input id="vid-cpf" type="text" value="000.000.000-00" readonly class="w-full mb-4 px-3 py-3 rounded-lg border border-slate-300 bg-white text-sm">
+                        <label for="vid-pass" class="block text-sm font-medium mb-1">Senha</label>
+                        <input id="vid-pass" type="password" value="12345678" readonly class="w-full mb-6 px-3 py-3 rounded-lg border border-slate-300 bg-white text-sm">
+                        <button onclick="vid.go(8)" class="${btn} bg-indigo-700 text-white hover:bg-indigo-800">Entrar</button>
+                        <p class="mt-4 text-xs text-slate-600 text-center">Dados fictícios para demonstração.</p>
+                    </div>`);
+
+                if (s === 8 && ok) return this.phone(`
+                    ${this.consent().replace('<h3 tabindex', '<h3 data-focus tabindex')}
+                    <div class="px-5 pb-5 space-y-3">
+                        <button onclick="vid.go(9)" class="${btn} bg-indigo-700 text-white hover:bg-indigo-800">Autorizar</button>
+                        <button onclick="vid.restart()" class="${btn} bg-white border border-slate-300 text-slate-800 hover:bg-slate-100">Cancelar</button>
+                    </div>`);
+
+                if (s === 8) return this.phone(`
+                    <div class="relative flex-1">
+                        <div aria-hidden="true" class="opacity-40 pointer-events-none">${this.consent()}</div>
+                        <div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center p-5">
+                            <div role="alertdialog" aria-modal="true" aria-labelledby="vid-err-title" class="bg-white rounded-xl p-6 text-center w-full shadow-sm">
+                                <div class="mx-auto w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center mb-3"><i data-lucide="circle-x" size="26" aria-label="Erro"></i></div>
+                                <h3 id="vid-err-title" data-focus tabindex="-1" class="font-bold mb-1 outline-none">Ocorreu um erro ao processar sua solicitação.</h3>
+                                <p class="text-xs text-slate-600 mb-5">Código do erro: E-500 (fictício)</p>
+                                <button onclick="vid.go(9)" class="${btn} bg-indigo-700 text-white hover:bg-indigo-800">Fechar</button>
+                            </div>
+                        </div>
+                    </div>`);
+
+                if (s === 9 && ok) return this.fvp(`
+                    <div class="flex flex-col items-center text-center pt-6">
+                        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4"><i data-lucide="circle-check" size="28"></i></div>
+                        <h3 data-focus tabindex="-1" class="text-lg font-bold outline-none">Você foi redirecionado para a FVP</h3>
+                        <p class="text-sm text-slate-600 mt-2">O fluxo no Banco Open Finance foi concluído. Clique abaixo para acompanhar o teste.</p>
+                        <button onclick="vid.go(10)" class="${btn} mt-8 bg-indigo-700 text-white hover:bg-indigo-800 flex items-center justify-center gap-2"><i data-lucide="file-text" size="16"></i> Acompanhar o teste</button>
+                    </div>`);
+
+                if (s === 9) return this.phone(`
+                    <div class="p-5">
+                        <p class="mb-4 px-3 py-2 rounded-lg bg-red-100 text-red-900 text-xs font-bold flex items-center gap-2"><i data-lucide="circle-x" size="16"></i> Você não foi redirecionado para a FVP</p>
+                        <div class="flex items-center gap-2 mb-4 text-indigo-700 font-bold"><i data-lucide="landmark" size="20"></i> Banco Open Finance</div>
+                        <h3 data-focus tabindex="-1" class="text-lg font-bold outline-none">Olá, Maria Exemplo</h3>
+                        <div class="mt-3 p-4 rounded-xl bg-indigo-700 text-white">
+                            <p class="text-xs opacity-90">Saldo em conta</p>
+                            <p class="text-2xl font-bold">R$ 1.234,56</p>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-4">O app permaneceu na tela inicial do banco, sem voltar para a FVP.</p>
+                        <button onclick="vid.go(10)" class="${btn} mt-6 bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 flex items-center justify-center gap-2"><i data-lucide="file-text" size="16"></i> Abrir a FVP para acompanhar o teste</button>
+                    </div>`);
+
+                return this.fvp(`
+                    <h3 data-focus tabindex="-1" class="font-bold mb-3 outline-none">Log do teste</h3>
+                    ${this.plan(ok
+                        ? '<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">FINISHED</span>'
+                        : '<span class="inline-block px-2 py-0.5 rounded bg-red-100 text-red-900 font-bold">INTERRUPTED</span>')}
+                    ${ok
+                        ? `<p class="mt-4 p-3 rounded-lg bg-emerald-100 text-emerald-900 font-bold flex items-center gap-2"><i data-lucide="circle-check" size="18"></i> PASSED · retorno automático à FVP</p>
+                           <p class="mt-3 text-xs text-slate-600 flex items-center gap-1.5"><i data-lucide="download" size="14"></i> Log disponível para download</p>`
+                        : `<p class="mt-4 p-3 rounded-lg bg-red-100 text-red-900 font-bold flex items-center gap-2"><i data-lucide="circle-x" size="18"></i> FAILED · teste encerrado manualmente</p>
+                           <p class="mt-3 text-xs text-slate-600">O app não retornou à FVP, então o testador encerrou o teste na própria FVP.</p>`}`);
+            },
+
+            render(moveFocus) {
+                const screen = document.getElementById('vid-screen');
+                if (!screen) return;
+                const ok = this.scenario === 'ok';
+                screen.innerHTML = this.screen();
+                screen.scrollTop = 0;
+
+                // Abas
+                ['ok', 'fail'].forEach(s => {
+                    const tab = document.getElementById('vid-tab-' + s);
+                    const active = this.scenario === s;
+                    tab.setAttribute('aria-selected', active);
+                    tab.className = 'px-5 py-2 rounded-lg text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 ' +
+                        (active ? 'bg-white dark:bg-slate-600 text-primary-700 dark:text-white shadow' : 'text-ink-soft');
+                });
+
+                // Passo, pontos, item da orientação e legenda
+                document.getElementById('vid-step').textContent = 'Passo ' + this.step + ' de ' + this.total;
+                document.getElementById('vid-dots').innerHTML = Array.from({ length: this.total }, (_, i) =>
+                    `<span class="h-2 flex-1 rounded-full ${i < this.step ? 'bg-primary-600' : 'bg-gray-300 dark:bg-slate-600'}"></span>`).join('');
+                document.getElementById('vid-item').textContent = 'Item ' + this.items[this.step] + ' de 7 da orientação';
+                document.getElementById('vid-legend').textContent = this.legends[this.step >= 8 ? this.step + this.scenario : this.step];
+
+                // Resultado
+                const res = document.getElementById('vid-result');
+                if (this.step === this.total) {
+                    res.className = 'p-5 rounded-xl border text-sm font-bold ' + (ok
+                        ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200'
+                        : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-900 dark:text-red-200');
+                    res.textContent = ok
+                        ? '✅ TESTE APROVADO: o vídeo mostra os 7 itens na ordem e o retorno automático à FVP.'
+                        : '❌ TESTE REPROVADO: o vídeo mostra os 7 itens na ordem, com o erro registrado e o encerramento manual na FVP.';
+                } else {
+                    res.className = 'hidden';
+                    res.textContent = '';
+                }
+
+                lucide.createIcons();
+                if (moveFocus) {
+                    const h = screen.querySelector('[data-focus]');
+                    if (h) h.focus();
+                }
+            }
+        };
+
         // Lógica de UI da Wiki
         const wiki = {
             showSection: function(sectionId) {
@@ -430,6 +720,9 @@
                 }
                 if (sectionId === 'testes-jo-mockup') {
                     jo.render(false);
+                }
+                if (sectionId === 'orientacao-gravacao-video') {
+                    vid.render(false);
                 }
                 document.getElementById('main').scrollTo(0, 0);
                 wiki.closeSidebar();
