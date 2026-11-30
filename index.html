@@ -85,6 +85,15 @@
             <button onclick="wiki.showSection('orientacao-gravacao-video')" class="nav-btn sidebar__item" data-target="orientacao-gravacao-video" data-search-ids="orientacao-gravacao-video">
                 <i data-lucide="video" size="18"></i><span>Orientação gravação de vídeo</span>
             </button>
+            <button onclick="wiki.showSection('erros-intro')" class="nav-btn sidebar__item" data-target="erros-intro" aria-expanded="false" aria-controls="submenu-erros" data-search-ids="erros-intro erros-fragment-vazio erros-status-pagamento erros-campo-vazio erros-evidencias">
+                <i data-lucide="triangle-alert" size="18"></i><span>Cenários de erro</span><i data-lucide="chevron-down" size="16" class="sidebar__seta"></i>
+            </button>
+            <div id="submenu-erros" class="sidebar__submenu" hidden>
+                <button onclick="wiki.showSection('erros-fragment-vazio')" class="nav-btn sidebar__subitem" data-target="erros-fragment-vazio" data-search-ids="erros-fragment-vazio">Fragment vazio (login expirado)</button>
+                <button onclick="wiki.showSection('erros-status-pagamento')" class="nav-btn sidebar__subitem" data-target="erros-status-pagamento" data-search-ids="erros-status-pagamento">Status de pagamento inesperado</button>
+                <button onclick="wiki.showSection('erros-campo-vazio')" class="nav-btn sidebar__subitem" data-target="erros-campo-vazio" data-search-ids="erros-campo-vazio">Campo esperado vazio</button>
+                <button onclick="wiki.showSection('erros-evidencias')" class="nav-btn sidebar__subitem" data-target="erros-evidencias" data-search-ids="erros-evidencias">Evidências em OK e NOK</button>
+            </div>
             <div class="sidebar__secao">Ferramentas</div>
             <button onclick="wiki.showSection('fvp-guia-preenchimento')" class="nav-btn sidebar__item" data-target="fvp-guia-preenchimento" data-search-ids="fvp-guia-preenchimento">
                 <i data-lucide="map" size="18"></i><span>FVP - Guia de preenchimento</span>
@@ -584,6 +593,154 @@
                                 <div id="vid-result" class="hidden" role="status"></div>
                             </div>
                         </div>
+                    </section>
+                </div>
+            </article>
+
+            <!-- ===== Cenários de erro ===== -->
+            <article id="erros-intro" class="content-section hidden fade-in max-w-4xl">
+                <h1 class="text-3xl font-bold tracking-tight text-ink mb-3">Cenários de erro</h1>
+                <p class="text-ink-muted mb-8">Erros recorrentes na FVP: o que cada mensagem significa, o que fazer antes de uma nova tentativa e quais evidências anexar.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <button onclick="wiki.showSection('erros-fragment-vazio')" class="text-left bg-surface p-6 rounded-xl border border-line shadow-sm hover:border-primary-500 transition-all">
+                        <span class="block text-lg font-bold text-ink mb-2">Fragment vazio (login expirado)</span>
+                        <span class="block font-mono text-xs text-ink-muted break-words">Authorization response fragment is empty</span>
+                    </button>
+                    <button onclick="wiki.showSection('erros-status-pagamento')" class="text-left bg-surface p-6 rounded-xl border border-line shadow-sm hover:border-primary-500 transition-all">
+                        <span class="block text-lg font-bold text-ink mb-2">Status de pagamento inesperado</span>
+                        <span class="block font-mono text-xs text-ink-muted break-words">The payment status is not as expected</span>
+                    </button>
+                    <button onclick="wiki.showSection('erros-campo-vazio')" class="text-left bg-surface p-6 rounded-xl border border-line shadow-sm hover:border-primary-500 transition-all">
+                        <span class="block text-lg font-bold text-ink mb-2">Campo esperado vazio</span>
+                        <span class="block font-mono text-xs text-ink-muted break-words">The expected field is empty</span>
+                    </button>
+                    <button onclick="wiki.showSection('erros-evidencias')" class="text-left bg-surface p-6 rounded-xl border border-line shadow-sm hover:border-primary-500 transition-all">
+                        <span class="block text-lg font-bold text-ink mb-2">Evidências em OK e NOK</span>
+                        <span class="block text-sm text-ink-muted">O que anexar em cada resultado e por que não reaproveitar prints.</span>
+                    </button>
+                </div>
+            </article>
+
+            <article id="erros-fragment-vazio" class="content-section hidden fade-in max-w-4xl">
+                <div class="flex items-center gap-3 mb-6 text-ink-muted text-sm font-medium">
+                    <i data-lucide="triangle-alert" size="16"></i> <button onclick="wiki.showSection('erros-intro')" class="hover:text-primary-600 hover:underline">Cenários de erro</button> <i data-lucide="chevron-right" size="14"></i> <span class="text-primary-600 dark:text-primary-400">Fragment vazio</span>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-ink mb-6 border-b border-line pb-4">Fragment vazio: login da FVP expirado</h1>
+
+                <div class="space-y-8 text-ink-soft">
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">Mensagem exibida na FVP</h2>
+                        <pre class="erro-msg">Verify authorization endpoint response: ValidateStateInAuthorizationResponse: Authorization response fragment is empty. Ensure the mobile browser is authenticated to FVP before starting the test. If the issue persists, close all FVP tabs, restart the browser, log in again, and rescan the QR Code - or use a private/incognito tab.</pre>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que significa</h2>
+                        <p class="text-sm leading-relaxed">A autorização de login do usuário na <strong>FVP mobile</strong> expirou. Segundo a AOF, <strong>todo login é válido por cerca de 15 minutos</strong>. Depois desse prazo, o retorno da autorização chega vazio à FVP e o teste não é validado.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que fazer</h2>
+                        <ol class="space-y-3">
+                            <li class="passo"><span class="passo__num">1</span><span class="text-sm leading-relaxed">Faça o login novamente na FVP <strong>do celular</strong> e na FVP <strong>do desktop</strong>.</span></li>
+                            <li class="passo"><span class="passo__num">2</span><span class="text-sm leading-relaxed">Se o erro persistir, feche todas as abas da FVP, reinicie o navegador, faça o login de novo e leia o QR Code novamente. Outra opção é usar uma aba anônima/privada.</span></li>
+                            <li class="passo"><span class="passo__num">3</span><span class="text-sm leading-relaxed">Realize uma nova tentativa do teste dentro do prazo de validade do login.</span></li>
+                        </ol>
+                    </section>
+
+                    <section class="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 p-5 rounded-xl">
+                        <h2 class="text-base font-bold text-red-800 dark:text-red-200 mb-2 flex items-center gap-2"><i data-lucide="ban" size="18"></i> Não vincule este log</h2>
+                        <p class="text-sm leading-relaxed text-red-900 dark:text-red-100">O log com este erro <strong>não pode ser vinculado como resultado de teste</strong>, pois haverá contestação. Vincule somente o log da nova tentativa.</p>
+                    </section>
+                </div>
+            </article>
+
+            <article id="erros-status-pagamento" class="content-section hidden fade-in max-w-4xl">
+                <div class="flex items-center gap-3 mb-6 text-ink-muted text-sm font-medium">
+                    <i data-lucide="triangle-alert" size="16"></i> <button onclick="wiki.showSection('erros-intro')" class="hover:text-primary-600 hover:underline">Cenários de erro</button> <i data-lucide="chevron-right" size="14"></i> <span class="text-primary-600 dark:text-primary-400">Status de pagamento inesperado</span>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-ink mb-6 border-b border-line pb-4">Status de pagamento inesperado</h1>
+
+                <div class="space-y-8 text-ink-soft">
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">Mensagem exibida na FVP</h2>
+                        <pre class="erro-msg">The payment status is not as expected.</pre>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que significa</h2>
+                        <p class="text-sm leading-relaxed">Este erro pode ser causado por <strong>falta de saldo</strong> na conta usada no teste. Por isso, o saldo em conta no momento da execução precisa estar evidenciado com clareza.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que fazer</h2>
+                        <ol class="space-y-3">
+                            <li class="passo"><span class="passo__num">1</span><span class="text-sm leading-relaxed">Registre com clareza o <strong>saldo em conta antes da execução</strong>.</span></li>
+                            <li class="passo"><span class="passo__num">2</span><span class="text-sm leading-relaxed">Respeite um intervalo de <strong>pelo menos 10 minutos entre as execuções</strong> que usam o mesmo saldo.</span></li>
+                            <li class="passo"><span class="passo__num">3</span><span class="text-sm leading-relaxed">Se o erro aparecer, registre também o <strong>extrato da conta após o teste</strong>, mostrando o saldo e os valores movimentados.</span></li>
+                        </ol>
+                    </section>
+
+                    <section class="bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-500 p-5 rounded-r-xl">
+                        <h2 class="text-base font-bold text-yellow-800 dark:text-yellow-300 mb-2">Evidências deste cenário (NOK)</h2>
+                        <p class="text-sm leading-relaxed text-yellow-800 dark:text-yellow-200">Versão do app, saldo antes da execução e extrato após a execução, todos registrados no momento do teste.</p>
+                    </section>
+                </div>
+            </article>
+
+            <article id="erros-campo-vazio" class="content-section hidden fade-in max-w-4xl">
+                <div class="flex items-center gap-3 mb-6 text-ink-muted text-sm font-medium">
+                    <i data-lucide="triangle-alert" size="16"></i> <button onclick="wiki.showSection('erros-intro')" class="hover:text-primary-600 hover:underline">Cenários de erro</button> <i data-lucide="chevron-right" size="14"></i> <span class="text-primary-600 dark:text-primary-400">Campo esperado vazio</span>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-ink mb-6 border-b border-line pb-4">Campo esperado vazio</h1>
+
+                <div class="space-y-8 text-ink-soft">
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">Mensagem exibida na FVP</h2>
+                        <pre class="erro-msg">The expected field is empty.</pre>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que significa</h2>
+                        <p class="text-sm leading-relaxed">Pode estar relacionado a <strong>campos sem preenchimento no cadastro da sua conta</strong>, que deixam vazio um dado esperado pela FVP.</p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que fazer</h2>
+                        <ol class="space-y-3">
+                            <li class="passo"><span class="passo__num">1</span><span class="text-sm leading-relaxed">Antes de uma nova execução, confira no app da marca se <strong>todos os dados cadastrais estão preenchidos corretamente</strong>.</span></li>
+                            <li class="passo"><span class="passo__num">2</span><span class="text-sm leading-relaxed">Complete ou corrija o que estiver faltando e só então realize a nova tentativa.</span></li>
+                        </ol>
+                    </section>
+                </div>
+            </article>
+
+            <article id="erros-evidencias" class="content-section hidden fade-in max-w-4xl">
+                <div class="flex items-center gap-3 mb-6 text-ink-muted text-sm font-medium">
+                    <i data-lucide="triangle-alert" size="16"></i> <button onclick="wiki.showSection('erros-intro')" class="hover:text-primary-600 hover:underline">Cenários de erro</button> <i data-lucide="chevron-right" size="14"></i> <span class="text-primary-600 dark:text-primary-400">Evidências em OK e NOK</span>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight text-ink mb-6 border-b border-line pb-4">Evidências em OK e NOK</h1>
+
+                <div class="space-y-8 text-ink-soft">
+                    <section>
+                        <h2 class="text-xl font-bold text-ink mb-3">O que anexar em cada resultado</h2>
+                        <div class="overflow-x-auto bg-surface rounded-xl border border-line">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-subtle text-xs font-bold text-ink-muted uppercase tracking-wider">
+                                    <tr><th scope="col" class="px-5 py-3">Resultado</th><th scope="col" class="px-5 py-3">Tipo de teste</th><th scope="col" class="px-5 py-3">Evidências</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-[var(--borda)]">
+                                    <tr><td class="px-5 py-3 font-bold text-emerald-700 dark:text-emerald-400">OK</td><td class="px-5 py-3">Todos</td><td class="px-5 py-3">Não é mais necessário anexar evidências.</td></tr>
+                                    <tr><td class="px-5 py-3 font-bold text-red-700 dark:text-red-400">NOK</td><td class="px-5 py-3">Consentimento</td><td class="px-5 py-3">Apenas a versão do app.</td></tr>
+                                    <tr><td class="px-5 py-3 font-bold text-red-700 dark:text-red-400">NOK</td><td class="px-5 py-3">Pagamentos</td><td class="px-5 py-3">Versão do app, saldo antes da execução e extrato após a execução.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 p-5 rounded-xl">
+                        <h2 class="text-base font-bold text-red-800 dark:text-red-200 mb-2 flex items-center gap-2"><i data-lucide="copy-x" size="18"></i> Não reaproveite prints</h2>
+                        <p class="text-sm leading-relaxed text-red-900 dark:text-red-100">A AOF valida o horário de execução. Prints reaproveitados de outra execução podem gerar contestação e exigir retrabalho de quem executa os testes, muitas vezes sem necessidade. Registre as evidências sempre no momento do teste.</p>
                     </section>
                 </div>
             </article>
