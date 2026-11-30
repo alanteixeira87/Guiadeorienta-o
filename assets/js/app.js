@@ -825,6 +825,17 @@
                 wiki._tocHeads = heads;
                 wiki.updateToc();
             },
+            // ----- Botão "Voltar ao topo" -----
+            updateTopBtn: function() {
+                const btn = document.getElementById('topo-btn');
+                if (btn) btn.classList.toggle('visivel', document.getElementById('main').scrollTop > 400);
+            },
+            scrollToTop: function() {
+                const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                document.getElementById('main').scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+                document.getElementById('conteudo').focus({ preventScroll: true });
+            },
+
             updateToc: function() {
                 const heads = wiki._tocHeads || [];
                 let current = heads[0];
@@ -836,7 +847,7 @@
         // Inicializa ícones do Lucide
         renderScheduleModules();
         wiki.initTestSelects();
-        document.getElementById('main').addEventListener('scroll', () => wiki.updateToc(), { passive: true });
+        document.getElementById('main').addEventListener('scroll', () => { wiki.updateToc(); wiki.updateTopBtn(); }, { passive: true });
         wiki.buildToc(document.getElementById('home'));
         // Link direto: index.html#testes-jsr abre a seção correspondente
         const initial = location.hash.slice(1);
