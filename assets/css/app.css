@@ -80,6 +80,15 @@ svg[size="28"] { width: 28px; height: 28px; flex-shrink: 0; }
     font-size: var(--fs-sm); font-weight: 600; color: var(--sidebar-texto); transition: background 0.15s; }
 .sidebar__item:hover { background: var(--sobre-vinho-hover); }
 .sidebar__item.ativo { background: var(--sidebar-ativo); border-left-color: var(--vinho-acento); }
+/* Submenu (ex.: Cenários de erro) */
+.sidebar__seta { margin-left: auto; opacity: 0.8; transition: transform 0.2s; }
+.sidebar__item[aria-expanded="true"] .sidebar__seta { transform: rotate(180deg); }
+.sidebar__submenu { margin: 2px 0 8px 22px; padding-left: 10px; border-left: 1px solid var(--sobre-vinho-borda); }
+.sidebar__subitem { display: block; width: 100%; text-align: left; margin-bottom: 2px; padding: 8px 10px; border-radius: var(--raio-md);
+    font-size: var(--fs-sm); font-weight: 500; color: var(--sidebar-texto); opacity: 0.85; transition: background 0.15s, opacity 0.15s; }
+.sidebar__subitem:hover { background: var(--sobre-vinho-hover); opacity: 1; }
+.sidebar__subitem.ativo { background: var(--sidebar-ativo); opacity: 1; font-weight: 600; }
+
 .sidebar__rodape { padding: 14px; border-top: 1px solid var(--sobre-vinho-borda); }
 .sidebar__tema { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px;
     font-size: var(--fs-sm); font-weight: 600; color: #fff; background: var(--sobre-vinho-superficie);
@@ -102,6 +111,13 @@ svg[size="28"] { width: 28px; height: 28px; flex-shrink: 0; }
 @media (min-width: 768px) { .hero-marca { flex-direction: row; align-items: center; gap: 36px; } .hero-marca picture { width: 200px; } }
 
 .nav-hit-hidden { display: none !important; }
+
+/* Cenários de erro: mensagem da FVP e passos numerados */
+.erro-msg { font-size: var(--fs-sm); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px 18px;
+    background: var(--superficie-2); color: var(--texto); border: 1px solid var(--borda); border-left: 4px solid var(--falha); border-radius: var(--raio-lg); }
+.passo { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-xl); }
+.passo__num { width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--raio-pill);
+    font-size: var(--fs-sm); font-weight: 700; background: var(--marca-fundo); color: var(--marca-texto); }
 
 /* Botão flutuante "Voltar ao topo" (aparece após rolar o #main) */
 .topo-btn { position: fixed; right: 24px; bottom: 24px; z-index: 9; width: 48px; height: 48px; border-radius: var(--raio-pill);

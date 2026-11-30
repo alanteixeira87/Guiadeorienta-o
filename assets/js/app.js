@@ -743,11 +743,28 @@
                     sel.value = wiki.testOptions.some(o => o.id === sectionId) ? sectionId : '';
                 });
 
-                // Marca o item ativo da sidebar
+                // Marca o item ativo da sidebar (item com submenu fica ativo quando um filho está ativo)
                 document.querySelectorAll('#sidebar .nav-btn').forEach(btn => {
-                    const ativo = btn.getAttribute('data-target') === activeTarget;
-                    btn.classList.toggle('ativo', ativo);
-                    if (ativo) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+                    const exato = btn.getAttribute('data-target') === activeTarget;
+                    const sub = btn.hasAttribute('aria-controls') && document.getElementById(btn.getAttribute('aria-controls'));
+                    const filhoAtivo = !!(sub && sub.querySelector('[data-target="' + activeTarget + '"]'));
+                    btn.classList.toggle('ativo', exato || filhoAtivo);
+                    if (exato) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+                });
+                wiki.syncSubmenus();
+            },
+
+            // ----- Submenus da sidebar: abertos quando o item pai está ativo ou quando a busca encontra um filho -----
+            syncSubmenus: function() {
+                const busca = document.getElementById('nav-search');
+                const q = busca ? busca.value.trim() : '';
+                document.querySelectorAll('#sidebar .nav-btn[aria-controls]').forEach(btn => {
+                    const sub = document.getElementById(btn.getAttribute('aria-controls'));
+                    if (!sub) return;
+                    const achou = q !== '' && [...sub.querySelectorAll('[data-search-ids]')].some(b => !b.classList.contains('nav-hit-hidden'));
+                    const aberto = btn.classList.contains('ativo') || achou;
+                    sub.hidden = !aberto;
+                    btn.setAttribute('aria-expanded', aberto);
                 });
             },
 
@@ -807,6 +824,7 @@
                     }).join(' ') + ' ' + btn.textContent;
                     btn.classList.toggle('nav-hit-hidden', q !== '' && !text.toLowerCase().includes(q));
                 });
+                wiki.syncSubmenus();
             },
 
             // ----- Índice "Nesta página" com scroll spy -----
